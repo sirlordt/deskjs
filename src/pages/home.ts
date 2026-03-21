@@ -1,0 +1,13 @@
+export function homePage(): string {
+  return `
+    <section class="page">
+      <h1>DeskJS</h1>
+      <p>SPA vanilla con TypeScript y Vite.</p>
+      <nav>
+        <a href="#/about">Ir a About</a> |
+        <a href="#/demo">View Demo</a> |
+        <a href="#/scrollbar">ScrollBar Demo</a>
+      </nav>
+    </section>
+  `;
+}

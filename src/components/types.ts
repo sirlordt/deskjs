@@ -1,0 +1,43 @@
+export type DimensionKind = 'set' | 'dynamic';
+
+export interface DimensionProp {
+  kind: DimensionKind;
+  value: number;
+}
+
+export type Align = 'none' | 'left' | 'top' | 'right' | 'bottom' | 'center' | 'client';
+
+export interface Anchors {
+  toLeft: boolean;
+  toTop: boolean;
+  toRight: boolean;
+  toBottom: boolean;
+}
+
+export interface Rect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export type ScrollBarKind = 'horizontal' | 'vertical';
+export type ScrollBarScheme = 'dark' | 'light';
+export type ScrollBarSize = 'small' | 'medium' | 'large';
+
+export interface ScrollBarOptions {
+  kind?: ScrollBarKind;
+  scheme?: ScrollBarScheme;
+  size?: ScrollBarSize;
+  min?: number;
+  max?: number;
+  value?: number;
+  step?: number;
+  pageStep?: number;
+  thumbFixedSize?: number | null;
+  showTooltip?: boolean;
+  captureParentEvents?: boolean;
+  showStartZone?: boolean;
+  showEndZone?: boolean;
+  hover?: boolean;
+}
