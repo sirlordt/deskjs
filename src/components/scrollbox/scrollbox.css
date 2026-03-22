@@ -1,0 +1,49 @@
+/* =====================
+   ScrollBox — Structure
+   ===================== */
+.scrollbox {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.scrollbox-top-row,
+.scrollbox-bottom-row {
+  display: flex;
+  flex-shrink: 0;
+  background-color: inherit;
+}
+
+.scrollbox-middle-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background-color: inherit;
+}
+
+.scrollbox-content-clip {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.scrollbox-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.scrollbox-corner {
+  flex-shrink: 0;
+  background-color: inherit;
+}
+
+/* Disabled state */
+.scrollbox.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}

@@ -52,6 +52,45 @@ export interface ScrollBarOptions {
   showEndZone?: boolean;
   hover?: boolean;
   focusable?: boolean;
+  disabled?: boolean;
+  wheelFactor?: number;
   tooltipColors?: TooltipColorRange[];
   onTooltipColor?: TooltipColorFn;
+}
+
+export type ScrollMode = 'none' | 'vertical' | 'horizontal' | 'both';
+export type VerticalScrollPosition = 'left' | 'right' | 'both';
+export type HorizontalScrollPosition = 'top' | 'bottom' | 'both';
+
+export interface ScrollBoxScrollBarConfig {
+  hover?: boolean;
+  showTooltip?: boolean;
+  showStartZone?: boolean;
+  showEndZone?: boolean;
+}
+
+export interface ScrollBoxOptions {
+  scroll?: ScrollMode;
+  verticalScroll?: VerticalScrollPosition;
+  horizontalScroll?: HorizontalScrollPosition;
+  theme?: string;
+  scheme?: ScrollBarScheme;
+  scrollBarSize?: ScrollBarSize;
+  scrollBarHover?: boolean;
+  scrollBarTooltip?: boolean;
+  hScrollTopConfig?: ScrollBoxScrollBarConfig;
+  hScrollBottomConfig?: ScrollBoxScrollBarConfig;
+  vScrollLeftConfig?: ScrollBoxScrollBarConfig;
+  vScrollRightConfig?: ScrollBoxScrollBarConfig;
+  scrollStep?: number;
+  wheelFactor?: number;
+  altWheelHorizontal?: boolean;
+  contentWidth?: number;
+  contentHeight?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  borderStyle?: string;
+  backgroundColor?: string;
+  opacity?: number;
+  disabled?: boolean;
 }

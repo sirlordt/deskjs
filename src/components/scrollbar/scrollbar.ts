@@ -26,7 +26,9 @@ export class ScrollBar {
 
   // --- Behavior ---
   captureParentEvents: boolean = false;
+  wheelFactor: number = 1;
   private _hover: boolean = false;
+  private _disabled: boolean = false;
   private _destroyed: boolean = false;
 
   // --- DOM ---
@@ -66,6 +68,7 @@ export class ScrollBar {
     this.tooltipColors = o.tooltipColors ?? [];
     this.onTooltipColor = o.onTooltipColor ?? null;
     this.captureParentEvents = o.captureParentEvents ?? false;
+    this.wheelFactor = o.wheelFactor ?? 1;
 
     // Build DOM
     this._el = this._div('scrollbar');
@@ -99,6 +102,9 @@ export class ScrollBar {
       this._el.classList.add('hover-mode');
       this._bindHoverMode();
     }
+
+    // Disabled
+    if (o.disabled) this.disabled = true;
   }
 
   // =====================
@@ -156,6 +162,18 @@ export class ScrollBar {
 
   get isDestroyed(): boolean {
     return this._destroyed;
+  }
+
+  get disabled(): boolean {
+    return this._disabled;
+  }
+  set disabled(value: boolean) {
+    this._disabled = value;
+    if (value) {
+      this._el.classList.add('disabled');
+    } else {
+      this._el.classList.remove('disabled');
+    }
   }
 
   // =====================
@@ -230,8 +248,8 @@ export class ScrollBar {
   set showStartZone(v: boolean) { this._startEl.style.display = v ? '' : 'none'; }
   set showEndZone(v: boolean) { this._endEl.style.display = v ? '' : 'none'; }
 
-  increase(amount?: number): void { this.value = this._value + (amount ?? this.step); }
-  decrease(amount?: number): void { this.value = this._value - (amount ?? this.step); }
+  increase(amount?: number): void { if (!this._disabled) this.value = this._value + (amount ?? this.step); }
+  decrease(amount?: number): void { if (!this._disabled) this.value = this._value - (amount ?? this.step); }
 
   refresh(): void { this._updateThumb(); }
 
@@ -420,8 +438,9 @@ export class ScrollBar {
     // Wheel
     this._on(this._el, 'wheel', (e) => {
       e.preventDefault();
-      if (e.deltaY > 0) this.increase(this.step);
-      else if (e.deltaY < 0) this.decrease(this.step);
+      const amount = this.step * this.wheelFactor;
+      if (e.deltaY > 0) this.increase(amount);
+      else if (e.deltaY < 0) this.decrease(amount);
       this._refreshTooltip();
     }, { passive: false } as AddEventListenerOptions);
 

@@ -19,8 +19,10 @@ export class View {
   // --- Appearance ---
   borderColor: string = '#000000';
   borderStyle: string = 'solid';
+  borderWidth: number = 1;
   backgroundColor: string = 'transparent';
   opacity: number = 1;
+  overflow: string = 'hidden';
 
   // --- Layout ---
   private _align: Align = 'none';
@@ -34,14 +36,25 @@ export class View {
   private _children: View[] = [];
   visible: boolean = true;
 
+  // --- State ---
+  private _disabled: boolean = false;
+
   // --- DOM ---
-  private _el: HTMLDivElement | null = null;
+  protected _el: HTMLDivElement | null = null;
+  private _destroyed: boolean = false;
+
+  // --- Cleanup ---
+  protected _cleanups: Array<() => void> = [];
 
   constructor(parent?: View) {
     if (parent) {
       this.parent = parent;
     }
   }
+
+  // =====================
+  // Identity
+  // =====================
 
   get name(): string {
     return this._name;
@@ -51,6 +64,73 @@ export class View {
     if (this._el) {
       this._el.id = value;
     }
+  }
+
+  // =====================
+  // Disabled
+  // =====================
+
+  get disabled(): boolean {
+    return this._disabled;
+  }
+  set disabled(value: boolean) {
+    this._disabled = value;
+    if (this._el) {
+      this._el.style.pointerEvents = value ? 'none' : '';
+      this._el.style.opacity = value ? String(Math.min(this.opacity, 0.5)) : String(this.opacity);
+    }
+    for (const child of this._children) {
+      child.disabled = value;
+    }
+  }
+
+  // =====================
+  // Destroy / cleanup
+  // =====================
+
+  destroy(): void {
+    if (this._destroyed) return;
+    this._destroyed = true;
+
+    // Destroy children first
+    for (const child of [...this._children]) {
+      child.destroy();
+    }
+
+    // Run all registered cleanups
+    for (const cleanup of this._cleanups) {
+      cleanup();
+    }
+    this._cleanups.length = 0;
+
+    // Remove from parent
+    if (this._parent) {
+      this._parent._removeChildInternal(this);
+    }
+
+    // Remove element from DOM
+    if (this._el && this._el.parentNode) {
+      this._el.parentNode.removeChild(this._el);
+    }
+
+    this._parent = null;
+    this._children.length = 0;
+    this._el = null;
+  }
+
+  get isDestroyed(): boolean {
+    return this._destroyed;
+  }
+
+  /** Register a DOM event listener with automatic cleanup on destroy */
+  protected _on<K extends keyof HTMLElementEventMap>(
+    el: HTMLElement | Document,
+    event: K,
+    handler: (e: HTMLElementEventMap[K]) => void,
+    options?: AddEventListenerOptions,
+  ): void {
+    el.addEventListener(event, handler as EventListener, options);
+    this._cleanups.push(() => el.removeEventListener(event, handler as EventListener, options));
   }
 
   // =====================
@@ -223,7 +303,6 @@ export class View {
     const pw = this.width.value;
     const ph = this.height.value;
 
-    // Available rect that shrinks as aligned children consume space
     let availLeft = 0;
     let availTop = 0;
     let availRight = pw;
@@ -324,18 +403,18 @@ export class View {
     el.style.width = `${this.width.value}px`;
     el.style.height = `${this.height.value}px`;
 
-    // Border (fixed 1px when visible, subtracted from internal area)
+    // Border
     el.style.boxSizing = 'border-box';
-    if (this.borderStyle === 'none') {
+    if (this.borderWidth === 0 || this.borderStyle === 'none') {
       el.style.border = 'none';
     } else {
-      el.style.borderWidth = '1px';
+      el.style.borderWidth = `${this.borderWidth}px`;
       el.style.borderStyle = this.borderStyle;
       el.style.borderColor = this.borderColor;
     }
 
     // Overflow
-    el.style.overflow = 'hidden';
+    el.style.overflow = this.overflow;
 
     // Appearance
     el.style.backgroundColor = this.backgroundColor;
@@ -343,6 +422,12 @@ export class View {
 
     // Visibility
     el.style.display = this.visible ? '' : 'none';
+
+    // Disabled
+    if (this._disabled) {
+      el.style.pointerEvents = 'none';
+      el.style.opacity = String(Math.min(this.opacity, 0.5));
+    }
 
     // Render children
     for (const child of this._children) {

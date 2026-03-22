@@ -8,7 +8,8 @@ export function scrollbarDemoPage(): string {
       <h1>ScrollBar Demo</h1>
       <nav>
         <a href="#/">Back to Home</a> |
-        <a href="#/demo">View Demo</a>
+        <a href="#/demo">View Demo</a> |
+        <a href="#/scrollbox">ScrollBox Demo</a>
       </nav>
       <div id="scrollbar-demo" style="flex:1;min-height:0;overflow:hidden;"></div>
     </section>
@@ -397,6 +398,33 @@ function buildDemos(
       }, '300px');
       row.appendChild(s.element);
       allSbs.push(s);
+    });
+
+    // --- Wheel factor ---
+    addRow(section, 'Wheel factor (0.5x / 1x / 3x / 10x)', subLabelColor, (row) => {
+      row.style.flexWrap = 'wrap';
+      for (const wf of [0.5, 1, 3, 10]) {
+        const wrapper = document.createElement('div');
+        Object.assign(wrapper.style, { display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' });
+
+        const lbl = document.createElement('span');
+        lbl.textContent = `${wf}x`;
+        Object.assign(lbl.style, { fontSize: '10px', color: subLabelColor });
+        wrapper.appendChild(lbl);
+
+        const s = sb({ kind: 'horizontal', scheme, theme, size: sz, max: 100, value: 50, wheelFactor: wf, showTooltip: true }, '150px');
+        wrapper.appendChild(s.element);
+        row.appendChild(wrapper);
+        allSbs.push(s);
+      }
+    });
+
+    // --- Disabled ---
+    addRow(section, 'Disabled', subLabelColor, (row) => {
+      const h = sb({ kind: 'horizontal', scheme, theme, size: sz, max: 100, value: 40, disabled: true }, hWidth);
+      const v = sb({ kind: 'vertical', scheme, theme, size: sz, max: 100, value: 60, disabled: true }, undefined, vHeight);
+      row.appendChild(h.element); row.appendChild(v.element);
+      allSbs.push(h, v);
     });
 
     container.appendChild(section);
