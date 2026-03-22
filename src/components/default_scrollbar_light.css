@@ -1,0 +1,12 @@
+/* ScrollBar — Default theme, Light scheme */
+.scrollbar.default.light {
+  --sb-track-bg: #e8e8e8;
+  --sb-track-hover-bg: #d8d8d8;
+  --sb-thumb-bg: #a0a0a0;
+  --sb-thumb-hover-bg: #888;
+  --sb-thumb-drag-bg: #666;
+  --sb-thumb-border: 1px solid #909090;
+  --sb-btn-bg: #e0e0e0;
+  --sb-btn-hover-bg: #c8c8c8;
+  --sb-btn-color: #555;
+}

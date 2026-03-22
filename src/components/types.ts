@@ -29,6 +29,7 @@ export interface ScrollBarOptions {
   kind?: ScrollBarKind;
   scheme?: ScrollBarScheme;
   size?: ScrollBarSize;
+  theme?: string;
   min?: number;
   max?: number;
   value?: number;

@@ -1,0 +1,12 @@
+/* ScrollBar — Default theme, Dark scheme */
+.scrollbar.default.dark {
+  --sb-track-bg: #2a2a2a;
+  --sb-track-hover-bg: #383838;
+  --sb-thumb-bg: #666;
+  --sb-thumb-hover-bg: #888;
+  --sb-thumb-drag-bg: #aaa;
+  --sb-thumb-border: 1px solid #555;
+  --sb-btn-bg: #333;
+  --sb-btn-hover-bg: #444;
+  --sb-btn-color: #ccc;
+}

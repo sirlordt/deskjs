@@ -1,4 +1,9 @@
-import './scrollbar.css';
+import './default_scrollbar.css';
+import './default_scrollbar_light.css';
+import './default_scrollbar_dark.css';
+import './win95_scrollbar.css';
+import './win95_scrollbar_light.css';
+import './win95_scrollbar_dark.css';
 import type { ScrollBarKind, ScrollBarScheme, ScrollBarSize, ScrollBarOptions } from './types';
 
 const THUMB_MIN_SIZE = 20;
@@ -7,6 +12,7 @@ export class ScrollBar {
   private _kind: ScrollBarKind;
   private _scheme: ScrollBarScheme;
   private _size: ScrollBarSize;
+  private _theme: string;
 
   // --- Value ---
   private _min: number = 0;
@@ -46,6 +52,7 @@ export class ScrollBar {
     this._kind = o.kind ?? 'vertical';
     this._scheme = o.scheme ?? 'light';
     this._size = o.size ?? 'small';
+    this._theme = o.theme ?? 'default';
     this._min = o.min ?? 0;
     this._max = o.max ?? 100;
     this._value = o.value ?? 0;
@@ -94,6 +101,17 @@ export class ScrollBar {
   // =====================
 
   get element(): HTMLDivElement { return this._el; }
+  get trackElement(): HTMLDivElement { return this._trackEl; }
+  get thumbElement(): HTMLDivElement { return this._thumbEl; }
+  get startElement(): HTMLDivElement { return this._startEl; }
+  get endElement(): HTMLDivElement { return this._endEl; }
+  get decButtonElement(): HTMLDivElement { return this._decBtn; }
+  get incButtonElement(): HTMLDivElement { return this._incBtn; }
+
+  /** Set a CSS custom property on this scrollbar instance */
+  setVar(name: string, value: string): void {
+    this._el.style.setProperty(name, value);
+  }
 
   /** Insert an element before the decrease button */
   insertBeforeDecBtn(el: HTMLElement): void {
@@ -123,6 +141,12 @@ export class ScrollBar {
     this._size = v;
     this._applyClasses();
     this._setIcons();
+  }
+
+  get theme(): string { return this._theme; }
+  set theme(v: string) {
+    this._theme = v;
+    this._applyClasses();
   }
 
   get min(): number { return this._min; }
@@ -205,7 +229,7 @@ export class ScrollBar {
   }
 
   private _applyClasses(): void {
-    this._el.className = `scrollbar ${this._kind} ${this._scheme} ${this._size}`;
+    this._el.className = `scrollbar ${this._kind} ${this._size} ${this._theme} ${this._scheme}`;
     if (this._hover) this._el.classList.add('hover-mode');
   }
 
