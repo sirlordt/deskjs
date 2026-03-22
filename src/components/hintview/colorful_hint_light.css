@@ -1,0 +1,6 @@
+/* HintView — Colorful theme, Light scheme */
+.hint.colorful.light {
+  --hint-border-color: #fb923c;
+  --hint-bg: #fef9c3;
+  --hint-text-color: #1c1917;
+}

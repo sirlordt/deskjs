@@ -1,0 +1,73 @@
+/* =====================
+   HintView — Default theme, structure
+   ===================== */
+
+.hint {
+  --hint-border-color: #c0c0c0;
+  --hint-border-width: 1px;
+  --hint-border-radius: 4px;
+  --hint-arrow-size: 6px;
+  --hint-animation-duration: 150ms;
+}
+
+.hint {
+  position: fixed;
+  z-index: 99999;
+  box-sizing: border-box;
+  background-color: transparent;
+  border-style: solid;
+  border-color: var(--hint-border-color);
+  border-width: var(--hint-border-width);
+  border-radius: var(--hint-border-radius);
+  pointer-events: auto;
+}
+
+.hint-content {
+  box-sizing: border-box;
+}
+
+.hint-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Arrow pointing up (hint below anchor) */
+.hint-arrow[data-side="top"] {
+  border-left: var(--hint-arrow-size) solid transparent;
+  border-right: var(--hint-arrow-size) solid transparent;
+  border-bottom: var(--hint-arrow-size) solid var(--hint-border-color);
+}
+
+/* Arrow pointing down (hint above anchor) */
+.hint-arrow[data-side="bottom"] {
+  border-left: var(--hint-arrow-size) solid transparent;
+  border-right: var(--hint-arrow-size) solid transparent;
+  border-top: var(--hint-arrow-size) solid var(--hint-border-color);
+}
+
+/* Arrow pointing left (hint to the right) */
+.hint-arrow[data-side="left"] {
+  border-top: var(--hint-arrow-size) solid transparent;
+  border-bottom: var(--hint-arrow-size) solid transparent;
+  border-right: var(--hint-arrow-size) solid var(--hint-border-color);
+}
+
+/* Arrow pointing right (hint to the left) */
+.hint-arrow[data-side="right"] {
+  border-top: var(--hint-arrow-size) solid transparent;
+  border-bottom: var(--hint-arrow-size) solid transparent;
+  border-left: var(--hint-arrow-size) solid var(--hint-border-color);
+}
+
+/* Fade animation */
+.hint[data-animation="fade"] {
+  transition: opacity var(--hint-animation-duration) ease;
+}
+
+/* Disabled */
+.hint.disabled {
+  pointer-events: none;
+  opacity: 0.4;
+}

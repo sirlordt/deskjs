@@ -1,0 +1,6 @@
+/* HintView — Win95 theme, Dark scheme */
+.hint.win95.dark {
+  --hint-border-color: #666666;
+  --hint-bg: #4a4a4a;
+  --hint-text-color: #dddddd;
+}

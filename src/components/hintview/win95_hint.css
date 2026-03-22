@@ -1,0 +1,6 @@
+/* HintView — Win95 theme, structure overrides */
+
+/* Square corners */
+.hint.win95 {
+  border-radius: 0 !important;
+}

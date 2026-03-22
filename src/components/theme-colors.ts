@@ -18,6 +18,11 @@ export interface ThemeColors {
   scrollBtnBg: string;
   scrollBtnColor: string;
 
+  // --- Hint ---
+  hintBg: string;
+  hintBorderColor: string;
+  hintTextColor: string;
+
   // --- States ---
   disabledOpacity: number;
 }
@@ -36,6 +41,9 @@ const themes: Record<string, Record<string, ThemeColors>> = {
       scrollThumbBg: '#a0a0a0',
       scrollBtnBg: '#e0e0e0',
       scrollBtnColor: '#555',
+      hintBg: '#fffde7',
+      hintBorderColor: '#c0c0c0',
+      hintTextColor: '#1a1a1a',
       disabledOpacity: 0.4,
     },
     dark: {
@@ -50,6 +58,9 @@ const themes: Record<string, Record<string, ThemeColors>> = {
       scrollThumbBg: '#666',
       scrollBtnBg: '#333',
       scrollBtnColor: '#ccc',
+      hintBg: '#3a3a3a',
+      hintBorderColor: '#555555',
+      hintTextColor: '#e0e0e0',
       disabledOpacity: 0.4,
     },
   },
@@ -66,6 +77,9 @@ const themes: Record<string, Record<string, ThemeColors>> = {
       scrollThumbBg: '#c0c0c0',
       scrollBtnBg: '#c0c0c0',
       scrollBtnColor: '#000',
+      hintBg: '#ffffcc',
+      hintBorderColor: '#808080',
+      hintTextColor: '#000000',
       disabledOpacity: 0.5,
     },
     dark: {
@@ -80,6 +94,9 @@ const themes: Record<string, Record<string, ThemeColors>> = {
       scrollThumbBg: '#585858',
       scrollBtnBg: '#585858',
       scrollBtnColor: '#ddd',
+      hintBg: '#4a4a4a',
+      hintBorderColor: '#666666',
+      hintTextColor: '#dddddd',
       disabledOpacity: 0.5,
     },
   },
@@ -96,6 +113,9 @@ const themes: Record<string, Record<string, ThemeColors>> = {
       scrollThumbBg: '#f97316',
       scrollBtnBg: '#e0f2fe',
       scrollBtnColor: '#0284c7',
+      hintBg: '#fef9c3',
+      hintBorderColor: '#fb923c',
+      hintTextColor: '#1c1917',
       disabledOpacity: 0.4,
     },
     dark: {
@@ -110,6 +130,9 @@ const themes: Record<string, Record<string, ThemeColors>> = {
       scrollThumbBg: '#f97316',
       scrollBtnBg: '#0c4a6e',
       scrollBtnColor: '#7dd3fc',
+      hintBg: '#4a2608',
+      hintBorderColor: '#c2410c',
+      hintTextColor: '#fef3c7',
       disabledOpacity: 0.4,
     },
   },

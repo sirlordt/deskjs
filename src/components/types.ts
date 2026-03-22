@@ -69,6 +69,44 @@ export interface ScrollBoxScrollBarConfig {
   showEndZone?: boolean;
 }
 
+// =====================
+// HintView
+// =====================
+
+export type HintAlignment =
+  | 'BottomLeft' | 'BottomCenter' | 'BottomRight'
+  | 'RightTop'   | 'RightCenter'  | 'RightBottom'
+  | 'TopLeft'    | 'TopCenter'    | 'TopRight'
+  | 'LeftTop'    | 'LeftCenter'   | 'LeftBottom'
+  | 'MouseCursor';
+
+export type HintTrigger = 'hover' | 'click' | 'programmatic';
+
+export type HintAnimation = 'fade' | 'none';
+
+export interface HintViewOptions {
+  anchor: HTMLElement;
+  alignment?: HintAlignment;
+  margin?: number;
+  content?: HTMLElement | string;
+  trigger?: HintTrigger | HintTrigger[];
+  showDelay?: number;
+  hideDelay?: number;
+  animation?: HintAnimation;
+  animationDuration?: number;
+  arrow?: boolean;
+  arrowSize?: number;
+  marginMouseCursorX?: number;
+  marginMouseCursorY?: number;
+  borderRadius?: number;
+  borderColor?: string;
+  borderWidth?: number;
+  theme?: string;
+  scheme?: ScrollBarScheme;
+  disabled?: boolean;
+  name?: string;
+}
+
 export interface ScrollBoxOptions {
   scroll?: ScrollMode;
   verticalScroll?: VerticalScrollPosition;

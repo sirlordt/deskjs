@@ -7,7 +7,8 @@ export function homePage(): string {
         <a href="#/about">Ir a About</a> |
         <a href="#/demo">View Demo</a> |
         <a href="#/scrollbar">ScrollBar Demo</a> |
-        <a href="#/scrollbox">ScrollBox Demo</a>
+        <a href="#/scrollbox">ScrollBox Demo</a> |
+        <a href="#/hintview">HintView Demo</a>
       </nav>
     </section>
   `;

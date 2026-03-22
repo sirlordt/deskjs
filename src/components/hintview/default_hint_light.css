@@ -1,0 +1,6 @@
+/* HintView — Default theme, Light scheme */
+.hint.default.light {
+  --hint-border-color: #c0c0c0;
+  --hint-bg: #fffde7;
+  --hint-text-color: #1a1a1a;
+}
