@@ -1,4 +1,4 @@
-import type { ScrollBarKind, ScrollBarScheme, ScrollBarSize, ScrollBarOptions, TooltipColorRange, TooltipColorFn } from './types';
+import type { ScrollBarKind, ScrollBarScheme, ScrollBarSize, ScrollBarOptions, TooltipColorRange, TooltipColorFn } from '../types';
 
 const THUMB_MIN_SIZE = 20;
 

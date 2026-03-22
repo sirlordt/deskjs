@@ -1,5 +1,5 @@
-import { ScrollBar } from '../components/scrollbar';
-import '../components/scrollbar-styles';
+import { ScrollBar } from '../components/scrollbar/scrollbar';
+import '../components/scrollbar/scrollbar-styles';
 import type { ScrollBarScheme, ScrollBarSize } from '../components/types';
 
 export function scrollbarDemoPage(): string {
