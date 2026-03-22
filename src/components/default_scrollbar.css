@@ -17,6 +17,12 @@
   --sb-btn-bg: transparent;
   --sb-btn-hover-bg: transparent;
   --sb-btn-color: #888;
+  --sb-btn-dec-bg: var(--sb-btn-bg);
+  --sb-btn-dec-hover-bg: var(--sb-btn-hover-bg);
+  --sb-btn-dec-color: var(--sb-btn-color);
+  --sb-btn-inc-bg: var(--sb-btn-bg);
+  --sb-btn-inc-hover-bg: var(--sb-btn-hover-bg);
+  --sb-btn-inc-color: var(--sb-btn-color);
   --sb-tooltip-bg: rgba(0, 0, 0, 0.75);
   --sb-tooltip-color: #fff;
 }
@@ -53,11 +59,6 @@
   background-color: var(--sb-btn-bg);
 }
 
-.scrollbar-start:hover,
-.scrollbar-end:hover {
-  background-color: var(--sb-btn-hover-bg);
-}
-
 .scrollbar.horizontal .scrollbar-start,
 .scrollbar.horizontal .scrollbar-end { flex-direction: row; height: 100%; }
 
@@ -75,6 +76,30 @@
   user-select: none;
   flex-shrink: 0;
   color: var(--sb-btn-color);
+  background-color: var(--sb-btn-bg);
+}
+
+.scrollbar-btn:hover {
+  background-color: var(--sb-btn-hover-bg);
+}
+
+/* Per-button overrides */
+.scrollbar-btn-dec {
+  background-color: var(--sb-btn-dec-bg);
+  color: var(--sb-btn-dec-color);
+}
+
+.scrollbar-btn-dec:hover {
+  background-color: var(--sb-btn-dec-hover-bg);
+}
+
+.scrollbar-btn-inc {
+  background-color: var(--sb-btn-inc-bg);
+  color: var(--sb-btn-inc-color);
+}
+
+.scrollbar-btn-inc:hover {
+  background-color: var(--sb-btn-inc-hover-bg);
 }
 
 .scrollbar.small.horizontal .scrollbar-btn  { width: 14px; height: 100%; }
@@ -133,9 +158,22 @@
   background-color: transparent !important;
 }
 
+/* Collapsed: buttons shrink to 0, track shrinks, thumb fades */
 .scrollbar.hover-mode .scrollbar-start,
 .scrollbar.hover-mode .scrollbar-end {
-  display: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease, max-width 0.15s ease, max-height 0.15s ease;
+}
+
+.scrollbar.horizontal.hover-mode .scrollbar-start,
+.scrollbar.horizontal.hover-mode .scrollbar-end {
+  max-width: 0;
+}
+
+.scrollbar.vertical.hover-mode .scrollbar-start,
+.scrollbar.vertical.hover-mode .scrollbar-end {
+  max-height: 0;
 }
 
 .scrollbar.hover-mode .scrollbar-thumb {
@@ -143,8 +181,12 @@
   opacity: 0.4;
 }
 
-.scrollbar.horizontal.hover-mode .scrollbar-track { margin-top: auto; margin-bottom: auto; border-radius: 2px; transition: height 0.15s ease, border-radius 0.15s ease; }
-.scrollbar.vertical.hover-mode .scrollbar-track   { margin-left: auto; margin-right: auto; border-radius: 2px; transition: width 0.15s ease, border-radius 0.15s ease; }
+.scrollbar.hover-mode .scrollbar-track {
+  transition: height 0.15s ease, width 0.15s ease, border-radius 0.15s ease;
+}
+
+.scrollbar.horizontal.hover-mode .scrollbar-track { margin-top: auto; margin-bottom: auto; border-radius: 2px; }
+.scrollbar.vertical.hover-mode .scrollbar-track   { margin-left: auto; margin-right: auto; border-radius: 2px; }
 
 .scrollbar.small.horizontal.hover-mode .scrollbar-track  { height: 4px; }
 .scrollbar.small.vertical.hover-mode .scrollbar-track    { width: 4px; }
@@ -153,13 +195,24 @@
 .scrollbar.large.horizontal.hover-mode .scrollbar-track  { height: 8px; }
 .scrollbar.large.vertical.hover-mode .scrollbar-track    { width: 8px; }
 
-.scrollbar.horizontal.hover-mode.hover-active .scrollbar-track { height: 100%; border-radius: 0; }
-.scrollbar.vertical.hover-mode.hover-active .scrollbar-track   { width: 100%; border-radius: 0; }
-
+/* Expanded: buttons grow back, track fills, thumb shows */
 .scrollbar.hover-mode.hover-active .scrollbar-start,
 .scrollbar.hover-mode.hover-active .scrollbar-end {
-  display: flex;
+  opacity: 1;
 }
+
+.scrollbar.horizontal.hover-mode.hover-active .scrollbar-start,
+.scrollbar.horizontal.hover-mode.hover-active .scrollbar-end {
+  max-width: 100px;
+}
+
+.scrollbar.vertical.hover-mode.hover-active .scrollbar-start,
+.scrollbar.vertical.hover-mode.hover-active .scrollbar-end {
+  max-height: 100px;
+}
+
+.scrollbar.horizontal.hover-mode.hover-active .scrollbar-track { height: 100%; border-radius: 0; }
+.scrollbar.vertical.hover-mode.hover-active .scrollbar-track   { width: 100%; border-radius: 0; }
 
 .scrollbar.hover-mode.hover-active .scrollbar-thumb {
   opacity: 1;

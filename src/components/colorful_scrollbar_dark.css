@@ -1,0 +1,18 @@
+/* ScrollBar — Colorful theme, Dark scheme */
+.scrollbar.colorful.dark {
+  --sb-track-bg: #422006;
+  --sb-track-hover-bg: #4a2608;
+  --sb-thumb-bg: #f97316;
+  --sb-thumb-hover-bg: #fb923c;
+  --sb-thumb-drag-bg: #ea580c;
+  --sb-thumb-border: 1px solid #c2410c;
+  --sb-btn-bg: #0c4a6e;
+  --sb-btn-hover-bg: #075985;
+  --sb-btn-color: #7dd3fc;
+  --sb-btn-dec-bg: #4a044e;
+  --sb-btn-dec-hover-bg: #701a75;
+  --sb-btn-dec-color: #f0abfc;
+  --sb-btn-inc-bg: #064e3b;
+  --sb-btn-inc-hover-bg: #065f46;
+  --sb-btn-inc-color: #6ee7b7;
+}

@@ -1,12 +1,9 @@
-import './default_scrollbar.css';
-import './default_scrollbar_light.css';
-import './default_scrollbar_dark.css';
-import './win95_scrollbar.css';
-import './win95_scrollbar_light.css';
-import './win95_scrollbar_dark.css';
-import type { ScrollBarKind, ScrollBarScheme, ScrollBarSize, ScrollBarOptions } from './types';
+import type { ScrollBarKind, ScrollBarScheme, ScrollBarSize, ScrollBarOptions, TooltipColorRange, TooltipColorFn } from './types';
 
 const THUMB_MIN_SIZE = 20;
+
+type EventName = 'change' | 'dragstart' | 'dragend';
+type EventHandler = (value: number) => void;
 
 export class ScrollBar {
   private _kind: ScrollBarKind;
@@ -22,12 +19,15 @@ export class ScrollBar {
   pageStep: number = 10;
 
   // --- Thumb ---
-  thumbFixedSize: number | null = null;
+  thumbSize: number | string | null = null;
   showTooltip: boolean = false;
+  tooltipColors: TooltipColorRange[] = [];
+  onTooltipColor: TooltipColorFn | null = null;
 
   // --- Behavior ---
   captureParentEvents: boolean = false;
   private _hover: boolean = false;
+  private _destroyed: boolean = false;
 
   // --- DOM ---
   private _el: HTMLDivElement;
@@ -39,8 +39,11 @@ export class ScrollBar {
   private _incBtn: HTMLDivElement;
   private _tooltipEl: HTMLDivElement | null = null;
 
-  // --- Events ---
-  onChange: ((value: number) => void) | null = null;
+  // --- Event emitter ---
+  private _listeners: Map<EventName, Set<EventHandler>> = new Map();
+
+  // --- Cleanup registry ---
+  private _cleanups: Array<() => void> = [];
 
   // --- Drag state ---
   private _dragging: boolean = false;
@@ -58,18 +61,20 @@ export class ScrollBar {
     this._value = o.value ?? 0;
     this.step = o.step ?? 1;
     this.pageStep = o.pageStep ?? 10;
-    this.thumbFixedSize = o.thumbFixedSize ?? null;
+    this.thumbSize = o.thumbSize ?? null;
     this.showTooltip = o.showTooltip ?? false;
+    this.tooltipColors = o.tooltipColors ?? [];
+    this.onTooltipColor = o.onTooltipColor ?? null;
     this.captureParentEvents = o.captureParentEvents ?? false;
 
     // Build DOM
     this._el = this._div('scrollbar');
     this._startEl = this._div('scrollbar-start');
-    this._decBtn = this._div('scrollbar-btn');
+    this._decBtn = this._div('scrollbar-btn scrollbar-btn-dec');
     this._trackEl = this._div('scrollbar-track');
     this._thumbEl = this._div('scrollbar-thumb');
     this._endEl = this._div('scrollbar-end');
-    this._incBtn = this._div('scrollbar-btn');
+    this._incBtn = this._div('scrollbar-btn scrollbar-btn-inc');
 
     this._setIcons();
 
@@ -80,7 +85,7 @@ export class ScrollBar {
     this._el.appendChild(this._trackEl);
     this._el.appendChild(this._endEl);
 
-    this._el.tabIndex = 0;
+    this._el.tabIndex = (o.focusable ?? false) ? 0 : -1;
     this._applyClasses();
     this._bindEvents();
 
@@ -94,6 +99,63 @@ export class ScrollBar {
       this._el.classList.add('hover-mode');
       this._bindHoverMode();
     }
+  }
+
+  // =====================
+  // Event emitter
+  // =====================
+
+  on(event: EventName, handler: EventHandler): this {
+    if (!this._listeners.has(event)) {
+      this._listeners.set(event, new Set());
+    }
+    this._listeners.get(event)!.add(handler);
+    return this;
+  }
+
+  off(event: EventName, handler: EventHandler): this {
+    this._listeners.get(event)?.delete(handler);
+    return this;
+  }
+
+  private _emit(event: EventName, value: number): void {
+    this._listeners.get(event)?.forEach(fn => fn(value));
+  }
+
+  // =====================
+  // Destroy / cleanup
+  // =====================
+
+  destroy(): void {
+    if (this._destroyed) return;
+    this._destroyed = true;
+
+    // Cancel animation
+    cancelAnimationFrame(this._animatingThumb);
+
+    // Run all registered cleanups
+    for (const cleanup of this._cleanups) {
+      cleanup();
+    }
+    this._cleanups.length = 0;
+
+    // Remove tooltip from body
+    if (this._tooltipEl && this._tooltipEl.parentNode) {
+      this._tooltipEl.parentNode.removeChild(this._tooltipEl);
+      this._tooltipEl = null;
+    }
+
+    // Remove element from DOM
+    if (this._el.parentNode) {
+      this._el.parentNode.removeChild(this._el);
+    }
+
+    // Clear all listeners
+    this._listeners.clear();
+  }
+
+  get isDestroyed(): boolean {
+    return this._destroyed;
   }
 
   // =====================
@@ -161,7 +223,7 @@ export class ScrollBar {
     if (clamped !== this._value) {
       this._value = clamped;
       this._updateThumb();
-      this.onChange?.(this._value);
+      this._emit('change', this._value);
     }
   }
 
@@ -174,7 +236,7 @@ export class ScrollBar {
   refresh(): void { this._updateThumb(); }
 
   // =====================
-  // Icons (SVG)
+  // Icons
   // =====================
 
   private _triangle(direction: 'left' | 'right' | 'up' | 'down'): HTMLDivElement {
@@ -233,6 +295,33 @@ export class ScrollBar {
     if (this._hover) this._el.classList.add('hover-mode');
   }
 
+  /** Register a DOM event listener with automatic cleanup on destroy */
+  private _on<K extends keyof HTMLElementEventMap>(
+    el: HTMLElement | Document,
+    event: K,
+    handler: (e: HTMLElementEventMap[K]) => void,
+    options?: AddEventListenerOptions,
+  ): void {
+    el.addEventListener(event, handler as EventListener, options);
+    this._cleanups.push(() => el.removeEventListener(event, handler as EventListener, options));
+  }
+
+  private _animatingThumb: number = 0;
+
+  private _animateThumb(): void {
+    const start = performance.now();
+    const duration = 160; // match CSS transition
+    const tick = () => {
+      if (this._destroyed) return;
+      this._updateThumb();
+      if (performance.now() - start < duration) {
+        this._animatingThumb = requestAnimationFrame(tick);
+      }
+    };
+    cancelAnimationFrame(this._animatingThumb);
+    this._animatingThumb = requestAnimationFrame(tick);
+  }
+
   private _updateThumb(): void {
     const range = this._max - this._min;
     if (range <= 0) return;
@@ -243,13 +332,13 @@ export class ScrollBar {
 
     const hasStart = this._startEl.style.display !== 'none';
     const hasEnd = this._endEl.style.display !== 'none';
-    const padStart = hasStart ? 0 : 2;
-    const padEnd = hasEnd ? 0 : 2;
+    const padStart = 0;
+    const padEnd = 0;
     const usable = trackSize - padStart - padEnd;
 
     let thumbSize: number;
-    if (this.thumbFixedSize !== null) {
-      thumbSize = this.thumbFixedSize;
+    if (this.thumbSize !== null) {
+      thumbSize = this._resolveThumbSize(usable);
     } else {
       thumbSize = Math.max(THUMB_MIN_SIZE, usable * (this.pageStep / (range + this.pageStep)));
     }
@@ -266,11 +355,23 @@ export class ScrollBar {
     }
   }
 
+  private _resolveThumbSize(usable: number): number {
+    if (this.thumbSize === null) return THUMB_MIN_SIZE;
+    if (typeof this.thumbSize === 'number') return this.thumbSize;
+    // Percentage string: "20%"
+    if (this.thumbSize.endsWith('%')) {
+      const pct = parseFloat(this.thumbSize) / 100;
+      return Math.max(THUMB_MIN_SIZE, usable * pct);
+    }
+    // Pixel string: "30px" or "30"
+    return parseFloat(this.thumbSize) || THUMB_MIN_SIZE;
+  }
+
   private _getThumbSize(trackSize: number): number {
-    if (this.thumbFixedSize !== null) return this.thumbFixedSize;
     const hasStart = this._startEl.style.display !== 'none';
     const hasEnd = this._endEl.style.display !== 'none';
-    const usable = trackSize - (hasStart ? 0 : 2) - (hasEnd ? 0 : 2);
+    const usable = trackSize - 0 - 0;
+    if (this.thumbSize !== null) return this._resolveThumbSize(usable);
     const range = this._max - this._min;
     return Math.max(THUMB_MIN_SIZE, usable * (this.pageStep / (range + this.pageStep)));
   }
@@ -280,14 +381,14 @@ export class ScrollBar {
   // =====================
 
   private _bindHoverMode(): void {
-    this._el.addEventListener('mouseenter', () => {
+    this._on(this._el, 'mouseenter', () => {
       this._el.classList.add('hover-active');
-      requestAnimationFrame(() => this._updateThumb());
+      this._animateThumb();
     });
-    this._el.addEventListener('mouseleave', () => {
+    this._on(this._el, 'mouseleave', () => {
       if (!this._dragging) {
         this._el.classList.remove('hover-active');
-        requestAnimationFrame(() => this._updateThumb());
+        this._animateThumb();
       }
     });
   }
@@ -298,7 +399,7 @@ export class ScrollBar {
 
   private _bindEvents(): void {
     // Keyboard
-    this._el.addEventListener('keydown', (e) => {
+    this._on(this._el, 'keydown', (e) => {
       switch (e.key) {
         case 'ArrowLeft': case 'ArrowUp':
           e.preventDefault(); this.decrease(); break;
@@ -313,22 +414,42 @@ export class ScrollBar {
         case 'End':
           e.preventDefault(); this.value = this._max; break;
       }
+      this._refreshTooltip();
     });
 
     // Wheel
-    const wheelHandler = (e: WheelEvent) => {
+    this._on(this._el, 'wheel', (e) => {
       e.preventDefault();
       if (e.deltaY > 0) this.increase(this.step);
       else if (e.deltaY < 0) this.decrease(this.step);
-    };
-    this._el.addEventListener('wheel', wheelHandler, { passive: false });
+      this._refreshTooltip();
+    }, { passive: false } as AddEventListenerOptions);
 
-    // Buttons
-    this._decBtn.addEventListener('click', () => this.decrease());
-    this._incBtn.addEventListener('click', () => this.increase());
+    // Buttons — click + tooltip
+    this._on(this._decBtn, 'click', (e) => {
+      this.decrease();
+      if (this.showTooltip) this._showTooltipAt(e.clientX, e.clientY);
+    });
+    this._on(this._incBtn, 'click', (e) => {
+      this.increase();
+      if (this.showTooltip) this._showTooltipAt(e.clientX, e.clientY);
+    });
+
+    // Buttons — hover tooltip (same as thumb: value / max)
+    for (const btn of [this._decBtn, this._incBtn]) {
+      this._on(btn, 'mouseenter', (e) => {
+        if (this.showTooltip) this._showTooltipAt(e.clientX, e.clientY);
+      });
+      this._on(btn, 'mousemove', (e) => {
+        if (this.showTooltip) this._showTooltipAt(e.clientX, e.clientY);
+      });
+      this._on(btn, 'mouseleave', () => {
+        if (this.showTooltip) this._hideTooltip();
+      });
+    }
 
     // Track click
-    this._trackEl.addEventListener('mousedown', (e) => {
+    this._on(this._trackEl, 'mousedown', (e) => {
       if (e.target !== this._trackEl) return;
       const isH = this._kind === 'horizontal';
       const rect = this._trackEl.getBoundingClientRect();
@@ -342,13 +463,14 @@ export class ScrollBar {
     });
 
     // Thumb drag
-    this._thumbEl.addEventListener('mousedown', (e) => {
+    this._on(this._thumbEl, 'mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
       this._dragging = true;
       this._dragStartPos = this._kind === 'horizontal' ? e.clientX : e.clientY;
       this._dragStartValue = this._value;
       this._thumbEl.classList.add('dragging');
+      this._emit('dragstart', this._value);
 
       const onMove = (me: MouseEvent) => {
         if (!this._dragging) return;
@@ -369,35 +491,41 @@ export class ScrollBar {
         this._hideTooltip();
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
+        this._emit('dragend', this._value);
 
-        // If mouse is outside scrollbar, remove hover-active
         if (this._hover) {
           const rect = this._el.getBoundingClientRect();
           const inside = me.clientX >= rect.left && me.clientX <= rect.right
                       && me.clientY >= rect.top && me.clientY <= rect.bottom;
           if (!inside) {
             this._el.classList.remove('hover-active');
-            requestAnimationFrame(() => this._updateThumb());
+            this._animateThumb();
           }
         }
       };
 
       document.addEventListener('mousemove', onMove);
       document.addEventListener('mouseup', onUp);
+
+      // Register drag listeners for cleanup in case destroy() is called during drag
+      this._cleanups.push(
+        () => document.removeEventListener('mousemove', onMove),
+        () => document.removeEventListener('mouseup', onUp),
+      );
     });
 
     // Tooltip on thumb hover
-    this._thumbEl.addEventListener('mouseenter', (e) => {
+    this._on(this._thumbEl, 'mouseenter', (e) => {
       if (this.showTooltip && !this._dragging) {
         this._showTooltipAt(e.clientX, e.clientY);
       }
     });
-    this._thumbEl.addEventListener('mousemove', (e) => {
+    this._on(this._thumbEl, 'mousemove', (e) => {
       if (this.showTooltip && !this._dragging) {
         this._showTooltipAt(e.clientX, e.clientY);
       }
     });
-    this._thumbEl.addEventListener('mouseleave', () => {
+    this._on(this._thumbEl, 'mouseleave', () => {
       if (!this._dragging) {
         this._hideTooltip();
       }
@@ -414,31 +542,66 @@ export class ScrollBar {
       this._tooltipEl.className = 'scrollbar-tooltip';
       document.body.appendChild(this._tooltipEl);
     }
-    this._tooltipEl.textContent = `${Math.round(this._value)} / ${this._max}`;
     this._tooltipEl.style.display = '';
+    this._renderTooltipContent();
 
-    // Measure tooltip size
     const tipW = this._tooltipEl.offsetWidth;
     const tipH = this._tooltipEl.offsetHeight;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    // Default: right and above cursor
     let left = x + 12;
     let top = y - tipH - 4;
 
-    // Flip horizontal if overflows right
     if (left + tipW > vw) left = x - tipW - 4;
-
-    // Flip vertical if overflows top
     if (top < 0) top = y + 16;
 
-    // Clamp to viewport
     left = Math.max(4, Math.min(left, vw - tipW - 4));
     top = Math.max(4, Math.min(top, vh - tipH - 4));
 
     this._tooltipEl.style.left = `${left}px`;
     this._tooltipEl.style.top = `${top}px`;
+  }
+
+  private _resolveTooltipStyle(): { bg?: string; color?: string; bold?: boolean } | null {
+    if (this.onTooltipColor) {
+      const result = this.onTooltipColor(this._value, this._min, this._max);
+      if (result) return result;
+    }
+    for (const r of this.tooltipColors) {
+      if (this._value >= r.from && this._value <= r.to) {
+        return { bg: r.bg, color: r.color, bold: r.bold };
+      }
+    }
+    return null;
+  }
+
+  private _renderTooltipContent(): void {
+    if (!this._tooltipEl) return;
+    const v = Math.round(this._value);
+    const range = this._min === 0
+      ? ` / ${this._max}`
+      : ` / ${this._min}..${this._max}`;
+
+    const style = this._resolveTooltipStyle();
+
+    // Build value span with optional styling
+    let valueStyle = '';
+    if (style?.color) valueStyle += `color:${style.color};`;
+    if (style?.bold) valueStyle += 'font-weight:bold;';
+
+    this._tooltipEl.innerHTML = valueStyle
+      ? `<span style="${valueStyle}">${v}</span>${range}`
+      : `${v}${range}`;
+
+    // Apply bg to tooltip container
+    this._tooltipEl.style.backgroundColor = style?.bg || '';
+  }
+
+  private _refreshTooltip(): void {
+    if (this.showTooltip && this._tooltipEl && this._tooltipEl.style.display !== 'none') {
+      this._renderTooltipContent();
+    }
   }
 
   private _hideTooltip(): void {

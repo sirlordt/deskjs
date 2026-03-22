@@ -1,4 +1,5 @@
 import { ScrollBar } from '../components/scrollbar';
+import '../components/scrollbar-styles';
 import type { ScrollBarScheme, ScrollBarSize } from '../components/types';
 
 export function scrollbarDemoPage(): string {
@@ -56,7 +57,7 @@ export function initScrollbarDemo(): void {
   Object.assign(themeLabel.style, { fontSize: '13px', fontWeight: '600', color: '#334155' });
   const themeSelect = document.createElement('select');
   Object.assign(themeSelect.style, { fontSize: '13px', padding: '4px 8px' });
-  for (const t of ['default', 'win95']) {
+  for (const t of ['default', 'win95', 'colorful']) {
     const opt = document.createElement('option');
     opt.value = t;
     opt.textContent = t;
@@ -202,6 +203,95 @@ function buildDemos(
       allSbs.push(s);
     });
 
+    // --- Stacked buttons after (2 buttons after inc) ---
+    addRow(section, 'Stacked after down/right (2 extra)', subLabelColor, (row) => {
+      for (const kind of ['horizontal', 'vertical'] as const) {
+        const w = kind === 'horizontal' ? '280px' : undefined;
+        const h = kind === 'vertical' ? '150px' : undefined;
+        const s = sb({ kind, scheme, theme, size: sz, max: 100, value: 50 }, w, h);
+
+        for (let i = 0; i < 2; i++) {
+          const btn = makeCustomBtn(sz, scheme, i === 0 ? 'square' : 'circle');
+          btn.addEventListener('click', () => s.increase(5));
+          s.insertAfterIncBtn(btn);
+        }
+
+        row.appendChild(s.element);
+        allSbs.push(s);
+      }
+    });
+
+    // --- Stacked buttons before (2 buttons before dec) ---
+    addRow(section, 'Stacked before up/left (2 extra)', subLabelColor, (row) => {
+      for (const kind of ['horizontal', 'vertical'] as const) {
+        const w = kind === 'horizontal' ? '280px' : undefined;
+        const h = kind === 'vertical' ? '150px' : undefined;
+        const s = sb({ kind, scheme, theme, size: sz, max: 100, value: 50 }, w, h);
+
+        for (let i = 0; i < 2; i++) {
+          const btn = makeCustomBtn(sz, scheme, i === 0 ? 'circle' : 'square');
+          btn.addEventListener('click', () => s.decrease(5));
+          s.insertBeforeDecBtn(btn);
+        }
+
+        row.appendChild(s.element);
+        allSbs.push(s);
+      }
+    });
+
+    // --- Fixed thumb size ---
+    addRow(section, 'Fixed thumb size', subLabelColor, (row) => {
+      row.style.flexWrap = 'wrap';
+
+      const thumbSizes = [
+        { ts: 20, label: '20px' },
+        { ts: 40, label: '40px' },
+        { ts: '15%', label: '15%' },
+        { ts: '30%', label: '30%' },
+        { ts: '50%', label: '50%' },
+      ];
+
+      for (const t of thumbSizes) {
+        const wrapper = document.createElement('div');
+        Object.assign(wrapper.style, { display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' });
+
+        const lbl = document.createElement('span');
+        lbl.textContent = t.label;
+        Object.assign(lbl.style, { fontSize: '10px', color: subLabelColor });
+        wrapper.appendChild(lbl);
+
+        const s = sb({ kind: 'horizontal', scheme, theme, size: sz, max: 1000, value: 300, thumbSize: t.ts, showTooltip: true }, '160px');
+        wrapper.appendChild(s.element);
+        row.appendChild(wrapper);
+        allSbs.push(s);
+      }
+    });
+
+    // --- Fixed thumb size vertical ---
+    addRow(section, 'Fixed thumb size (vertical)', subLabelColor, (row) => {
+      const thumbSizes = [
+        { ts: 20, label: '20px' },
+        { ts: 40, label: '40px' },
+        { ts: '15%', label: '15%' },
+        { ts: '50%', label: '50%' },
+      ];
+
+      for (const t of thumbSizes) {
+        const wrapper = document.createElement('div');
+        Object.assign(wrapper.style, { display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' });
+
+        const lbl = document.createElement('span');
+        lbl.textContent = t.label;
+        Object.assign(lbl.style, { fontSize: '10px', color: subLabelColor });
+        wrapper.appendChild(lbl);
+
+        const s = sb({ kind: 'vertical', scheme, theme, size: sz, max: 1000, value: 300, thumbSize: t.ts, showTooltip: true }, undefined, '120px');
+        wrapper.appendChild(s.element);
+        row.appendChild(wrapper);
+        allSbs.push(s);
+      }
+    });
+
     // --- Different ranges ---
     addRow(section, 'Different ranges', subLabelColor, (row) => {
       row.style.flexWrap = 'wrap';
@@ -234,6 +324,79 @@ function buildDemos(
         row.appendChild(wrapper);
         allSbs.push(s);
       }
+    });
+
+    // --- Custom min/max ranges ---
+    addRow(section, 'Custom min/max (tooltip)', subLabelColor, (row) => {
+      row.style.flexWrap = 'wrap';
+
+      const ranges = [
+        { min: 0, max: 100, value: 50, label: '0..100' },
+        { min: -100, max: 100, value: 0, label: '-100..100' },
+        { min: -50, max: 50, value: -25, label: '-50..50' },
+        { min: 200, max: 500, value: 350, label: '200..500' },
+      ];
+
+      for (const r of ranges) {
+        const wrapper = document.createElement('div');
+        Object.assign(wrapper.style, { display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' });
+
+        const lbl = document.createElement('span');
+        lbl.textContent = r.label;
+        Object.assign(lbl.style, { fontSize: '10px', color: subLabelColor });
+        wrapper.appendChild(lbl);
+
+        const s = sb({ kind: 'horizontal', scheme, theme, size: sz, min: r.min, max: r.max, value: r.value, showTooltip: true }, '160px');
+        wrapper.appendChild(s.element);
+        row.appendChild(wrapper);
+        allSbs.push(s);
+      }
+    });
+
+    // --- Tooltip color ranges ---
+    addRow(section, 'Tooltip color by value (ranges)', subLabelColor, (row) => {
+      const s = sb({
+        kind: 'horizontal', scheme, theme, size: sz,
+        min: 100, max: 500, value: 200, showTooltip: true,
+        tooltipColors: [
+          { from: 100, to: 250, bg: '#16a34a', bold: true },
+          { from: 251, to: 350, bg: '#ea580c', bold: true },
+          { from: 351, to: 500, bg: '#dc2626', bold: true },
+        ],
+      }, '300px');
+      row.appendChild(s.element);
+      allSbs.push(s);
+    });
+
+    // --- Tooltip color callback ---
+    addRow(section, 'Tooltip color by callback (gradient)', subLabelColor, (row) => {
+      const s = sb({
+        kind: 'horizontal', scheme, theme, size: sz,
+        min: 0, max: 100, value: 50, showTooltip: true,
+        onTooltipColor: (value, min, max) => {
+          const pct = (value - min) / (max - min);
+          const r = Math.round(255 * pct);
+          const g = Math.round(255 * (1 - pct));
+          return { bg: `rgb(${r}, ${g}, 0)`, color: '#fff' };
+        },
+      }, '300px');
+      row.appendChild(s.element);
+      allSbs.push(s);
+    });
+
+    // --- Tooltip text-only color ---
+    addRow(section, 'Tooltip text color only (no bg change)', subLabelColor, (row) => {
+      const s = sb({
+        kind: 'horizontal', scheme, theme, size: sz,
+        min: 0, max: 100, value: 50, showTooltip: true,
+        tooltipColors: [
+          { from: 0, to: 33, color: '#16a34a', bold: true },
+          { from: 34, to: 66, color: '#ea580c', bold: true },
+          { from: 67, to: 100, color: '#dc2626', bold: true },
+        ],
+      }, '300px');
+      row.appendChild(s.element);
+      allSbs.push(s);
     });
 
     container.appendChild(section);
@@ -306,6 +469,29 @@ function sb(opts: ConstructorParameters<typeof ScrollBar>[0], width?: string, he
   if (width) s.element.style.width = width;
   if (height) s.element.style.height = height;
   return s;
+}
+
+function makeCustomBtn(size: ScrollBarSize, scheme: ScrollBarScheme, icon: 'square' | 'circle'): HTMLDivElement {
+  const btnPx = size === 'large' ? 28 : size === 'medium' ? 20 : 14;
+  const iconPx = size === 'large' ? 8 : size === 'medium' ? 6 : 4;
+  const color = scheme === 'light' ? '#555' : '#ccc';
+
+  const btn = document.createElement('div');
+  btn.className = 'scrollbar-btn';
+  Object.assign(btn.style, {
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: `${btnPx}px`, height: `${btnPx}px`, cursor: 'pointer',
+  });
+
+  const shape = document.createElement('div');
+  Object.assign(shape.style, {
+    width: `${iconPx}px`, height: `${iconPx}px`,
+    backgroundColor: color,
+    borderRadius: icon === 'circle' ? '50%' : '0',
+  });
+  btn.appendChild(shape);
+
+  return btn;
 }
 
 function addRow(parent: HTMLElement, label: string, labelColor: string, build: (row: HTMLDivElement) => void): void {

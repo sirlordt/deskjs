@@ -25,6 +25,16 @@ export type ScrollBarKind = 'horizontal' | 'vertical';
 export type ScrollBarScheme = 'dark' | 'light';
 export type ScrollBarSize = 'small' | 'medium' | 'large';
 
+export interface TooltipColorRange {
+  from: number;
+  to: number;
+  bg?: string;
+  color?: string;
+  bold?: boolean;
+}
+
+export type TooltipColorFn = (value: number, min: number, max: number) => { bg?: string; color?: string; bold?: boolean } | null;
+
 export interface ScrollBarOptions {
   kind?: ScrollBarKind;
   scheme?: ScrollBarScheme;
@@ -35,10 +45,13 @@ export interface ScrollBarOptions {
   value?: number;
   step?: number;
   pageStep?: number;
-  thumbFixedSize?: number | null;
+  thumbSize?: number | string | null;
   showTooltip?: boolean;
   captureParentEvents?: boolean;
   showStartZone?: boolean;
   showEndZone?: boolean;
   hover?: boolean;
+  focusable?: boolean;
+  tooltipColors?: TooltipColorRange[];
+  onTooltipColor?: TooltipColorFn;
 }
