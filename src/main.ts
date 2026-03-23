@@ -5,6 +5,7 @@ import { demoPage, initDemo } from './pages/demo';
 import { scrollbarDemoPage, initScrollbarDemo } from './pages/scrollbar-demo';
 import { scrollboxDemoPage, initScrollboxDemo } from './pages/scrollbox-demo';
 import { hintviewDemoPage, initHintviewDemo } from './pages/hintview-demo';
+import { buttonviewDemoPage, initButtonviewDemo } from './pages/buttonview-demo';
 import './styles/main.css';
 
 const router = new Router('app');
@@ -16,6 +17,7 @@ router
   .addRoute('/scrollbar', scrollbarDemoPage)
   .addRoute('/scrollbox', scrollboxDemoPage)
   .addRoute('/hintview', hintviewDemoPage)
+  .addRoute('/buttonview', buttonviewDemoPage)
   .start();
 
 // Initialize demo pages if navigated to them
@@ -29,6 +31,8 @@ function onRouteChange() {
     requestAnimationFrame(() => initScrollboxDemo());
   } else if (hash === '#/hintview') {
     requestAnimationFrame(() => initHintviewDemo());
+  } else if (hash === '#/buttonview') {
+    requestAnimationFrame(() => initButtonviewDemo());
   }
 }
 window.addEventListener('hashchange', onRouteChange);

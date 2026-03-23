@@ -1,0 +1,5 @@
+/* ButtonView — Colorful theme, structure overrides */
+.buttonview.colorful {
+  border-radius: 8px;
+  /* font from theme-colors via CSS vars */
+}

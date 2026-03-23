@@ -107,6 +107,54 @@ export interface HintViewOptions {
   name?: string;
 }
 
+// =====================
+// ButtonView
+// =====================
+
+export type ButtonTextAlign = 'left' | 'center' | 'right';
+
+export type ButtonSize = 'small' | 'medium' | 'large';
+export type ButtonVariant = 'default' | 'primary' | 'success' | 'danger' | 'warning' | 'info';
+
+export interface ButtonViewOptions {
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+  size?: ButtonSize;
+  text?: string;
+  leftContent?: HTMLElement | string;
+  rightContent?: HTMLElement | string;
+  centerContent?: HTMLElement | string;
+  leftContentPushed?: HTMLElement | string;
+  rightContentPushed?: HTMLElement | string;
+  textAlign?: ButtonTextAlign;
+  leftWidth?: number | string;
+  rightWidth?: number | string;
+  showLeft?: boolean;
+  showRight?: boolean;
+  toggle?: boolean;
+  variant?: ButtonVariant;
+  plain?: boolean;
+  round?: boolean;
+  dashed?: boolean;
+  circle?: boolean;
+  wrapText?: boolean;
+  border?: boolean;
+  hover?: boolean;
+  focusable?: boolean;
+  rotation?: 0 | 90 | -90;
+  theme?: string;
+  scheme?: ScrollBarScheme;
+  hint?: HTMLElement | string;
+  hintAlignment?: HintAlignment;
+  hintView?: import('./hintview/hintview').HintView;
+  disabled?: boolean;
+  visible?: boolean;
+  parent?: HTMLElement;
+  name?: string;
+}
+
 export interface ScrollBoxOptions {
   scroll?: ScrollMode;
   verticalScroll?: VerticalScrollPosition;

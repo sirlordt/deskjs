@@ -1,0 +1,9 @@
+/* ButtonView — Colorful theme, Dark scheme */
+.buttonview.colorful.dark {
+  --btn-bg: #c2410c;
+  --btn-hover-bg: #ea580c;
+  --btn-active-bg: #9a3412;
+  --btn-pushed-bg: #7c2d12;
+  --btn-color: #fef3c7;
+  --btn-border-color: #f97316;
+}

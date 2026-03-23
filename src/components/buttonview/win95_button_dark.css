@@ -1,0 +1,22 @@
+/* ButtonView — Win95 theme, Dark scheme */
+.buttonview.win95.dark {
+  --btn-bg: #585858;
+  --btn-hover-bg: #666666;
+  --btn-active-bg: #484848;
+  --btn-pushed-bg: #505050;
+  --btn-color: #dddddd;
+  --btn-border-color: #444444;
+}
+
+.buttonview.win95.dark {
+  border-color: #888 #333 #333 #888;
+}
+
+.buttonview.win95.dark:active:not(.disabled),
+.buttonview.win95.dark.pushed {
+  border-color: #333 #888 #888 #333;
+}
+
+.buttonview.win95.dark:focus-visible:not(.disabled)::after {
+  border-color: #ccc;
+}

@@ -1,0 +1,9 @@
+/* ButtonView — Win95 theme, Light scheme */
+.buttonview.win95.light {
+  --btn-bg: #c0c0c0;
+  --btn-hover-bg: #d0d0d0;
+  --btn-active-bg: #a0a0a0;
+  --btn-pushed-bg: #b0b0b0;
+  --btn-color: #000000;
+  --btn-border-color: #808080;
+}
